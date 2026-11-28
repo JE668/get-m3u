@@ -963,11 +963,11 @@
     "avg_bandwidth": 0
   },
   "14.145.187.71:4022": {
-    "total_tests": 47,
-    "successes": 47,
+    "total_tests": 48,
+    "successes": 48,
     "consecutive_fails": 0,
-    "total_bandwidth": 126.90000000000002,
-    "last_success": "2026-11-28T03:20:12.280699",
+    "total_bandwidth": 129.40000000000003,
+    "last_success": "2026-11-28T15:26:57.389870",
     "score": 71.6,
     "avg_bandwidth": 2.7
   },
