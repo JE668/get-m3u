@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "run_counter": 832,
-  "last_run": "2026-11-30T07:26:57Z",
+  "run_counter": 833,
+  "last_run": "2026-11-30T22:20:39Z",
   "ports": {
     "22": {
       "runs": 13,
@@ -60,9 +60,9 @@
       "source": "fofa"
     },
     "1024": {
-      "runs": 832,
+      "runs": 833,
       "hits": 0,
-      "missed_streak": 4,
+      "missed_streak": 5,
       "active": true,
       "first_seen": "2026-06-19T19:54:57.937061Z",
       "source": "default"
@@ -148,8 +148,8 @@
       "source": "fofa"
     },
     "4022": {
-      "runs": 832,
-      "hits": 768,
+      "runs": 833,
+      "hits": 769,
       "missed_streak": 0,
       "active": true,
       "first_seen": "2026-06-19T19:54:57.937061Z",
@@ -228,8 +228,8 @@
       "source": "fofa"
     },
     "8000": {
-      "runs": 832,
-      "hits": 652,
+      "runs": 833,
+      "hits": 653,
       "missed_streak": 0,
       "active": true,
       "first_seen": "2026-06-19T19:54:57.937061Z",
@@ -276,9 +276,9 @@
       "source": "fofa"
     },
     "8443": {
-      "runs": 832,
+      "runs": 833,
       "hits": 76,
-      "missed_streak": 1,
+      "missed_streak": 2,
       "active": true,
       "first_seen": "2026-06-19T19:54:57.937061Z",
       "source": "default"
@@ -292,9 +292,9 @@
       "source": "fofa"
     },
     "8686": {
-      "runs": 832,
+      "runs": 833,
       "hits": 569,
-      "missed_streak": 1,
+      "missed_streak": 2,
       "active": true,
       "first_seen": "2026-06-19T19:54:57.937061Z",
       "source": "default"
@@ -364,8 +364,8 @@
       "source": "fofa"
     },
     "8888": {
-      "runs": 832,
-      "hits": 684,
+      "runs": 833,
+      "hits": 685,
       "missed_streak": 0,
       "active": true,
       "first_seen": "2026-06-19T19:54:57.937061Z",
@@ -444,10 +444,10 @@
       "source": "fofa"
     },
     "10001": {
-      "runs": 832,
+      "runs": 833,
       "hits": 110,
-      "missed_streak": 5,
-      "active": true,
+      "missed_streak": 6,
+      "active": false,
       "first_seen": "2026-06-19T19:54:57.937061Z",
       "source": "default"
     },
@@ -516,17 +516,17 @@
       "source": "fofa"
     },
     "54321": {
-      "runs": 832,
+      "runs": 833,
       "hits": 113,
-      "missed_streak": 1,
+      "missed_streak": 2,
       "active": true,
       "first_seen": "2026-06-19T19:54:57.937061Z",
       "source": "default"
     },
     "55555": {
-      "runs": 832,
+      "runs": 833,
       "hits": 410,
-      "missed_streak": 3,
+      "missed_streak": 4,
       "active": true,
       "first_seen": "2026-06-19T19:54:57.937061Z",
       "source": "default"
