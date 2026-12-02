@@ -1161,22 +1161,22 @@
     "avg_bandwidth": 2.5
   },
   "14.145.187.250:4022": {
+    "total_tests": 5,
+    "successes": 5,
+    "consecutive_fails": 0,
+    "total_bandwidth": 12.700000000000001,
+    "last_success": "2026-12-02T15:07:14.019662",
+    "score": 66.5,
+    "avg_bandwidth": 2.5
+  },
+  "113.95.142.43:4022": {
     "total_tests": 4,
     "successes": 4,
     "consecutive_fails": 0,
-    "total_bandwidth": 10.600000000000001,
-    "last_success": "2026-12-01T15:22:28.384947",
-    "score": 65.6,
-    "avg_bandwidth": 2.7
-  },
-  "113.95.142.43:4022": {
-    "total_tests": 3,
-    "successes": 3,
-    "consecutive_fails": 0,
-    "total_bandwidth": 7.1,
-    "last_success": "2026-12-01T15:22:28.384918",
-    "score": 64.4,
-    "avg_bandwidth": 2.4
+    "total_bandwidth": 9.3,
+    "last_success": "2026-12-02T15:07:14.019690",
+    "score": 65.4,
+    "avg_bandwidth": 2.3
   },
   "113.64.92.100:4022": {
     "total_tests": 1,
@@ -1251,9 +1251,9 @@
     "avg_bandwidth": 0
   },
   "14.112.103.62:8000": {
-    "total_tests": 3,
+    "total_tests": 4,
     "successes": 0,
-    "consecutive_fails": 3,
+    "consecutive_fails": 4,
     "total_bandwidth": 0.0,
     "last_success": null,
     "score": 0.0,
@@ -1278,21 +1278,21 @@
     "avg_bandwidth": 0
   },
   "113.64.92.223:4022": {
-    "total_tests": 2,
-    "successes": 2,
+    "total_tests": 3,
+    "successes": 3,
     "consecutive_fails": 0,
-    "total_bandwidth": 5.0,
-    "last_success": "2026-12-01T15:22:28.384942",
-    "score": 63.5,
-    "avg_bandwidth": 2.5
+    "total_bandwidth": 7.3,
+    "last_success": "2026-12-02T15:07:14.019693",
+    "score": 64.5,
+    "avg_bandwidth": 2.4
   },
   "119.136.113.122:8888": {
-    "total_tests": 2,
-    "successes": 2,
+    "total_tests": 3,
+    "successes": 3,
     "consecutive_fails": 0,
-    "total_bandwidth": 4.699999999999999,
-    "last_success": "2026-12-01T15:22:28.384955",
-    "score": 63.4,
+    "total_bandwidth": 6.8999999999999995,
+    "last_success": "2026-12-02T15:07:14.019685",
+    "score": 64.4,
     "avg_bandwidth": 2.3
   },
   "14.155.220.236:8888": {
