@@ -1161,11 +1161,11 @@
     "avg_bandwidth": 2.5
   },
   "14.145.187.250:4022": {
-    "total_tests": 11,
-    "successes": 11,
+    "total_tests": 12,
+    "successes": 12,
     "consecutive_fails": 0,
-    "total_bandwidth": 29.600000000000005,
-    "last_success": "2026-12-05T20:16:48.450981",
+    "total_bandwidth": 32.00000000000001,
+    "last_success": "2026-12-06T02:19:27.501793",
     "score": 71.6,
     "avg_bandwidth": 2.7
   },
