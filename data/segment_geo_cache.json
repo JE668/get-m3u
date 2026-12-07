@@ -1,9 +1,4 @@
 {
-  "88.212.15.0/24": {
-    "valid": false,
-    "reason": "geo_fail",
-    "ts": 1795996263.007733
-  },
   "1.0.10": {
     "valid": true,
     "reason": "geo_pass",
@@ -41748,5 +41743,10 @@
     "valid": false,
     "reason": "geo_fail",
     "ts": 1796556970.534688
+  },
+  "88.212.15.0/24": {
+    "valid": false,
+    "reason": "geo_fail",
+    "ts": 1796610081.633035
   }
 }
