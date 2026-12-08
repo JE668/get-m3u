@@ -1161,11 +1161,11 @@
     "avg_bandwidth": 2.5
   },
   "14.145.187.250:4022": {
-    "total_tests": 17,
-    "successes": 17,
+    "total_tests": 18,
+    "successes": 18,
     "consecutive_fails": 0,
-    "total_bandwidth": 47.000000000000014,
-    "last_success": "2026-12-08T04:17:17.047197",
+    "total_bandwidth": 49.70000000000002,
+    "last_success": "2026-12-08T18:04:22.608943",
     "score": 71.7,
     "avg_bandwidth": 2.8
   },
@@ -1323,13 +1323,13 @@
     "avg_bandwidth": 2.9
   },
   "183.33.58.3:8686": {
-    "total_tests": 2,
-    "successes": 2,
+    "total_tests": 3,
+    "successes": 3,
     "consecutive_fails": 0,
-    "total_bandwidth": 5.5,
-    "last_success": "2026-12-08T04:17:17.047220",
-    "score": 63.6,
-    "avg_bandwidth": 2.8
+    "total_bandwidth": 8.0,
+    "last_success": "2026-12-08T18:04:22.608966",
+    "score": 64.6,
+    "avg_bandwidth": 2.7
   },
   "119.136.114.221:8888": {
     "total_tests": 1,
@@ -1341,9 +1341,9 @@
     "avg_bandwidth": 3.0
   },
   "14.155.145.116:8888": {
-    "total_tests": 2,
+    "total_tests": 3,
     "successes": 0,
-    "consecutive_fails": 2,
+    "consecutive_fails": 3,
     "total_bandwidth": 0.0,
     "last_success": null,
     "score": 0.0,
@@ -1377,30 +1377,30 @@
     "avg_bandwidth": 0
   },
   "14.154.194.170:4022": {
-    "total_tests": 2,
+    "total_tests": 3,
     "successes": 0,
-    "consecutive_fails": 2,
+    "consecutive_fails": 3,
     "total_bandwidth": 0.0,
     "last_success": null,
     "score": 0.0,
     "avg_bandwidth": 0
   },
   "14.212.133.96:4022": {
-    "total_tests": 2,
+    "total_tests": 3,
     "successes": 0,
-    "consecutive_fails": 2,
+    "consecutive_fails": 3,
     "total_bandwidth": 0.0,
     "last_success": null,
     "score": 0.0,
     "avg_bandwidth": 0
   },
   "113.64.92.29:4022": {
-    "total_tests": 1,
-    "successes": 1,
+    "total_tests": 2,
+    "successes": 2,
     "consecutive_fails": 0,
-    "total_bandwidth": 2.6,
-    "last_success": "2026-12-08T04:17:17.047227",
-    "score": 62.6,
-    "avg_bandwidth": 2.6
+    "total_bandwidth": 5.1,
+    "last_success": "2026-12-08T18:04:22.608970",
+    "score": 63.5,
+    "avg_bandwidth": 2.5
   }
 }
