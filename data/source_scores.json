@@ -1161,11 +1161,11 @@
     "avg_bandwidth": 2.5
   },
   "14.145.187.250:4022": {
-    "total_tests": 21,
-    "successes": 21,
+    "total_tests": 22,
+    "successes": 22,
     "consecutive_fails": 0,
-    "total_bandwidth": 57.70000000000002,
-    "last_success": "2026-12-10T09:26:10.719741",
+    "total_bandwidth": 60.000000000000014,
+    "last_success": "2026-12-11T05:46:37.709877",
     "score": 71.6,
     "avg_bandwidth": 2.7
   },
@@ -1411,5 +1411,14 @@
     "last_success": "2026-12-10T09:26:10.719736",
     "score": 62.7,
     "avg_bandwidth": 2.9
+  },
+  "14.212.133.94:4022": {
+    "total_tests": 1,
+    "successes": 0,
+    "consecutive_fails": 1,
+    "total_bandwidth": 0.0,
+    "last_success": null,
+    "score": 0.0,
+    "avg_bandwidth": 0
   }
 }
