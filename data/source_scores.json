@@ -1161,11 +1161,11 @@
     "avg_bandwidth": 2.5
   },
   "14.145.187.250:4022": {
-    "total_tests": 26,
-    "successes": 26,
+    "total_tests": 27,
+    "successes": 27,
     "consecutive_fails": 0,
-    "total_bandwidth": 71.30000000000003,
-    "last_success": "2026-12-13T21:16:15.931091",
+    "total_bandwidth": 73.70000000000003,
+    "last_success": "2026-12-14T13:29:26.339390",
     "score": 71.6,
     "avg_bandwidth": 2.7
   },
@@ -1416,6 +1416,78 @@
     "total_tests": 2,
     "successes": 0,
     "consecutive_fails": 2,
+    "total_bandwidth": 0.0,
+    "last_success": null,
+    "score": 0.0,
+    "avg_bandwidth": 0
+  },
+  "116.5.169.133:4022": {
+    "total_tests": 1,
+    "successes": 1,
+    "consecutive_fails": 0,
+    "total_bandwidth": 2.4,
+    "last_success": "2026-12-14T13:29:26.339370",
+    "score": 62.4,
+    "avg_bandwidth": 2.4
+  },
+  "14.221.177.195:4022": {
+    "total_tests": 1,
+    "successes": 1,
+    "consecutive_fails": 0,
+    "total_bandwidth": 2.4,
+    "last_success": "2026-12-14T13:29:26.339397",
+    "score": 62.4,
+    "avg_bandwidth": 2.4
+  },
+  "14.212.133.92:4022": {
+    "total_tests": 1,
+    "successes": 0,
+    "consecutive_fails": 1,
+    "total_bandwidth": 0.0,
+    "last_success": null,
+    "score": 0.0,
+    "avg_bandwidth": 0
+  },
+  "14.145.131.99:8000": {
+    "total_tests": 1,
+    "successes": 0,
+    "consecutive_fails": 1,
+    "total_bandwidth": 0.0,
+    "last_success": null,
+    "score": 0.0,
+    "avg_bandwidth": 0
+  },
+  "183.33.58.206:8686": {
+    "total_tests": 1,
+    "successes": 1,
+    "consecutive_fails": 0,
+    "total_bandwidth": 2.4,
+    "last_success": "2026-12-14T13:29:26.339409",
+    "score": 62.4,
+    "avg_bandwidth": 2.4
+  },
+  "14.112.103.54:8000": {
+    "total_tests": 1,
+    "successes": 0,
+    "consecutive_fails": 1,
+    "total_bandwidth": 0.0,
+    "last_success": null,
+    "score": 0.0,
+    "avg_bandwidth": 0
+  },
+  "113.95.142.133:4022": {
+    "total_tests": 1,
+    "successes": 0,
+    "consecutive_fails": 1,
+    "total_bandwidth": 0.0,
+    "last_success": null,
+    "score": 0.0,
+    "avg_bandwidth": 0
+  },
+  "116.5.238.156:8000": {
+    "total_tests": 1,
+    "successes": 0,
+    "consecutive_fails": 1,
     "total_bandwidth": 0.0,
     "last_success": null,
     "score": 0.0,
