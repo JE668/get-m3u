@@ -41748,5 +41748,10 @@
     "valid": false,
     "reason": "geo_fail",
     "ts": 1797465166.0227635
+  },
+  "85.237.89.0/24": {
+    "valid": false,
+    "reason": "geo_fail",
+    "ts": 1797511263.9207919
   }
 }
