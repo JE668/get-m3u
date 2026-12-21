@@ -1494,11 +1494,11 @@
     "avg_bandwidth": 0
   },
   "14.145.187.183:4022": {
-    "total_tests": 20,
-    "successes": 20,
+    "total_tests": 21,
+    "successes": 21,
     "consecutive_fails": 0,
-    "total_bandwidth": 53.1,
-    "last_success": "2026-12-21T14:48:57.813054",
+    "total_bandwidth": 55.800000000000004,
+    "last_success": "2026-12-21T22:35:26.720614",
     "score": 71.6,
     "avg_bandwidth": 2.7
   },
@@ -1530,18 +1530,18 @@
     "avg_bandwidth": 2.2
   },
   "14.221.177.196:4022": {
-    "total_tests": 1,
+    "total_tests": 2,
     "successes": 1,
-    "consecutive_fails": 0,
+    "consecutive_fails": 1,
     "total_bandwidth": 2.2,
     "last_success": "2026-12-21T14:48:57.813066",
-    "score": 62.3,
+    "score": 32.3,
     "avg_bandwidth": 2.2
   },
   "14.154.195.77:4022": {
-    "total_tests": 1,
+    "total_tests": 2,
     "successes": 0,
-    "consecutive_fails": 1,
+    "consecutive_fails": 2,
     "total_bandwidth": 0.0,
     "last_success": null,
     "score": 0.0,
@@ -1557,9 +1557,9 @@
     "avg_bandwidth": 0
   },
   "14.145.163.182:8000": {
-    "total_tests": 1,
+    "total_tests": 2,
     "successes": 0,
-    "consecutive_fails": 1,
+    "consecutive_fails": 2,
     "total_bandwidth": 0.0,
     "last_success": null,
     "score": 0.0,
@@ -1575,6 +1575,15 @@
     "avg_bandwidth": 0
   },
   "14.212.133.91:4022": {
+    "total_tests": 2,
+    "successes": 0,
+    "consecutive_fails": 2,
+    "total_bandwidth": 0.0,
+    "last_success": null,
+    "score": 0.0,
+    "avg_bandwidth": 0
+  },
+  "113.95.132.20:8888": {
     "total_tests": 1,
     "successes": 0,
     "consecutive_fails": 1,
@@ -1583,7 +1592,7 @@
     "score": 0.0,
     "avg_bandwidth": 0
   },
-  "113.95.132.20:8888": {
+  "116.5.238.178:8000": {
     "total_tests": 1,
     "successes": 0,
     "consecutive_fails": 1,
