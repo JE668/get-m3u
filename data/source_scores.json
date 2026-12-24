@@ -1530,18 +1530,18 @@
     "avg_bandwidth": 2.2
   },
   "14.221.177.196:4022": {
-    "total_tests": 8,
+    "total_tests": 9,
     "successes": 1,
-    "consecutive_fails": 7,
+    "consecutive_fails": 8,
     "total_bandwidth": 2.2,
     "last_success": "2026-12-21T14:48:57.813066",
-    "score": 9.8,
+    "score": 9.0,
     "avg_bandwidth": 2.2
   },
   "14.154.195.77:4022": {
-    "total_tests": 8,
+    "total_tests": 9,
     "successes": 0,
-    "consecutive_fails": 8,
+    "consecutive_fails": 9,
     "total_bandwidth": 0.0,
     "last_success": null,
     "score": 0.0,
