@@ -1602,12 +1602,12 @@
     "avg_bandwidth": 0
   },
   "14.221.177.141:4022": {
-    "total_tests": 5,
-    "successes": 1,
-    "consecutive_fails": 2,
-    "total_bandwidth": 2.4,
-    "last_success": "2026-12-25T10:12:05.799526",
-    "score": 14.4,
-    "avg_bandwidth": 2.4
+    "total_tests": 6,
+    "successes": 2,
+    "consecutive_fails": 0,
+    "total_bandwidth": 5.5,
+    "last_success": "2026-12-26T09:44:35.896779",
+    "score": 23.6,
+    "avg_bandwidth": 2.8
   }
 }
