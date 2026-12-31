@@ -1,16 +1,16 @@
 {
   "_version": 1,
-  "_generated_at": "2026-12-30T21:20:00Z",
+  "_generated_at": "2026-12-31T05:54:05Z",
   "14.155.185.231:8888": {
-    "bandwidth_mbps": 3.1
+    "bandwidth_mbps": 2.5
   },
   "125.94.180.116:8686": {
-    "bandwidth_mbps": 3.1
+    "bandwidth_mbps": 2.4
   },
   "14.145.187.72:4022": {
-    "bandwidth_mbps": 3.2
+    "bandwidth_mbps": 2.5
   },
-  "183.23.164.155:4022": {
-    "bandwidth_mbps": 3.1
+  "14.221.177.26:4022": {
+    "bandwidth_mbps": 2.4
   }
 }
