@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "run_counter": 917,
-  "last_run": "2027-01-02T13:48:54Z",
+  "run_counter": 918,
+  "last_run": "2027-01-02T20:26:07Z",
   "ports": {
     "22": {
       "runs": 13,
@@ -44,12 +44,13 @@
       "source": "fofa"
     },
     "500": {
-      "runs": 623,
+      "runs": 624,
       "hits": 618,
-      "missed_streak": 3,
-      "active": false,
+      "missed_streak": 1,
+      "active": true,
       "first_seen": "2026-06-19T19:54:57.937061Z",
-      "source": "fofa"
+      "source": "fofa",
+      "revived_runs": 1
     },
     "554": {
       "runs": 207,
@@ -60,10 +61,10 @@
       "source": "fofa"
     },
     "1024": {
-      "runs": 917,
+      "runs": 918,
       "hits": 0,
-      "missed_streak": 5,
-      "active": true,
+      "missed_streak": 6,
+      "active": false,
       "first_seen": "2026-06-19T19:54:57.937061Z",
       "source": "default"
     },
@@ -124,19 +125,19 @@
       "source": "fofa"
     },
     "2901": {
-      "runs": 625,
+      "runs": 626,
       "hits": 621,
-      "missed_streak": 1,
+      "missed_streak": 2,
       "active": true,
       "first_seen": "2026-06-19T19:54:57.937061Z",
       "source": "fofa",
       "revived_runs": 1
     },
     "4000": {
-      "runs": 743,
+      "runs": 744,
       "hits": 738,
-      "missed_streak": 2,
-      "active": true,
+      "missed_streak": 3,
+      "active": false,
       "first_seen": "2026-06-19T19:54:57.937061Z",
       "source": "fofa",
       "revived_runs": 1
@@ -150,8 +151,8 @@
       "source": "fofa"
     },
     "4022": {
-      "runs": 917,
-      "hits": 853,
+      "runs": 918,
+      "hits": 854,
       "missed_streak": 0,
       "active": true,
       "first_seen": "2026-06-19T19:54:57.937061Z",
@@ -190,20 +191,22 @@
       "source": "fofa"
     },
     "5555": {
-      "runs": 621,
+      "runs": 622,
       "hits": 618,
-      "missed_streak": 3,
-      "active": false,
+      "missed_streak": 1,
+      "active": true,
       "first_seen": "2026-06-19T19:54:57.937061Z",
-      "source": "fofa"
+      "source": "fofa",
+      "revived_runs": 1
     },
     "6006": {
-      "runs": 621,
+      "runs": 622,
       "hits": 608,
-      "missed_streak": 3,
-      "active": false,
+      "missed_streak": 1,
+      "active": true,
       "first_seen": "2026-06-19T19:54:57.937061Z",
-      "source": "fofa"
+      "source": "fofa",
+      "revived_runs": 1
     },
     "7000": {
       "runs": 18,
@@ -270,9 +273,9 @@
       "source": "fofa"
     },
     "8188": {
-      "runs": 629,
+      "runs": 630,
       "hits": 625,
-      "missed_streak": 1,
+      "missed_streak": 2,
       "active": true,
       "first_seen": "2026-06-19T19:54:57.937061Z",
       "source": "fofa",
@@ -367,9 +370,9 @@
       "source": "fofa"
     },
     "8888": {
-      "runs": 917,
+      "runs": 918,
       "hits": 700,
-      "missed_streak": 2,
+      "missed_streak": 3,
       "active": true,
       "first_seen": "2026-06-19T19:54:57.937061Z",
       "source": "default",
@@ -440,9 +443,9 @@
       "source": "fofa"
     },
     "10000": {
-      "runs": 628,
+      "runs": 629,
       "hits": 623,
-      "missed_streak": 1,
+      "missed_streak": 2,
       "active": true,
       "first_seen": "2026-06-19T19:54:57.937061Z",
       "source": "fofa",
@@ -465,10 +468,10 @@
       "source": "fofa"
     },
     "16883": {
-      "runs": 648,
+      "runs": 649,
       "hits": 632,
-      "missed_streak": 2,
-      "active": true,
+      "missed_streak": 3,
+      "active": false,
       "first_seen": "2026-06-19T19:54:57.937061Z",
       "source": "fofa",
       "revived_runs": 1
@@ -530,9 +533,9 @@
       "source": "default"
     },
     "55555": {
-      "runs": 917,
+      "runs": 918,
       "hits": 410,
-      "missed_streak": 4,
+      "missed_streak": 5,
       "active": true,
       "first_seen": "2026-06-19T19:54:57.937061Z",
       "source": "default"
@@ -1418,365 +1421,365 @@
       "source": "fofa"
     },
     "89": {
-      "runs": 2,
+      "runs": 3,
       "hits": 0,
-      "missed_streak": 2,
-      "active": true,
+      "missed_streak": 3,
+      "active": false,
       "first_seen": "2027-01-02T12:29:02Z",
       "source": "fofa"
     },
     "280": {
-      "runs": 2,
+      "runs": 3,
       "hits": 0,
-      "missed_streak": 2,
-      "active": true,
+      "missed_streak": 3,
+      "active": false,
       "first_seen": "2027-01-02T12:29:02Z",
       "source": "fofa"
     },
     "352": {
-      "runs": 2,
+      "runs": 3,
       "hits": 0,
-      "missed_streak": 2,
-      "active": true,
+      "missed_streak": 3,
+      "active": false,
       "first_seen": "2027-01-02T12:29:02Z",
       "source": "fofa"
     },
     "808": {
-      "runs": 2,
+      "runs": 3,
       "hits": 0,
-      "missed_streak": 2,
-      "active": true,
+      "missed_streak": 3,
+      "active": false,
       "first_seen": "2027-01-02T12:29:02Z",
       "source": "fofa"
     },
     "1001": {
-      "runs": 2,
+      "runs": 3,
       "hits": 0,
-      "missed_streak": 2,
-      "active": true,
+      "missed_streak": 3,
+      "active": false,
       "first_seen": "2027-01-02T12:29:02Z",
       "source": "fofa"
     },
     "1002": {
-      "runs": 2,
+      "runs": 3,
       "hits": 0,
-      "missed_streak": 2,
-      "active": true,
+      "missed_streak": 3,
+      "active": false,
       "first_seen": "2027-01-02T12:29:02Z",
       "source": "fofa"
     },
     "1004": {
-      "runs": 2,
+      "runs": 3,
       "hits": 0,
-      "missed_streak": 2,
-      "active": true,
+      "missed_streak": 3,
+      "active": false,
       "first_seen": "2027-01-02T12:29:02Z",
       "source": "fofa"
     },
     "1808": {
-      "runs": 2,
+      "runs": 3,
       "hits": 0,
-      "missed_streak": 2,
-      "active": true,
+      "missed_streak": 3,
+      "active": false,
       "first_seen": "2027-01-02T12:29:02Z",
       "source": "fofa"
     },
     "1905": {
-      "runs": 2,
+      "runs": 3,
       "hits": 0,
-      "missed_streak": 2,
-      "active": true,
+      "missed_streak": 3,
+      "active": false,
       "first_seen": "2027-01-02T12:29:02Z",
       "source": "fofa"
     },
     "1936": {
-      "runs": 2,
+      "runs": 3,
       "hits": 0,
-      "missed_streak": 2,
-      "active": true,
+      "missed_streak": 3,
+      "active": false,
       "first_seen": "2027-01-02T12:29:02Z",
       "source": "fofa"
     },
     "1980": {
-      "runs": 2,
+      "runs": 3,
       "hits": 0,
-      "missed_streak": 2,
-      "active": true,
+      "missed_streak": 3,
+      "active": false,
       "first_seen": "2027-01-02T12:29:02Z",
       "source": "fofa"
     },
     "2021": {
-      "runs": 2,
+      "runs": 3,
       "hits": 0,
-      "missed_streak": 2,
-      "active": true,
+      "missed_streak": 3,
+      "active": false,
       "first_seen": "2027-01-02T12:29:02Z",
       "source": "fofa"
     },
     "3170": {
-      "runs": 2,
+      "runs": 3,
       "hits": 0,
-      "missed_streak": 2,
-      "active": true,
+      "missed_streak": 3,
+      "active": false,
       "first_seen": "2027-01-02T12:29:02Z",
       "source": "fofa"
     },
     "4433": {
-      "runs": 2,
+      "runs": 3,
       "hits": 0,
-      "missed_streak": 2,
-      "active": true,
+      "missed_streak": 3,
+      "active": false,
       "first_seen": "2027-01-02T12:29:02Z",
       "source": "fofa"
     },
     "7033": {
-      "runs": 2,
+      "runs": 3,
       "hits": 0,
-      "missed_streak": 2,
-      "active": true,
+      "missed_streak": 3,
+      "active": false,
       "first_seen": "2027-01-02T12:29:02Z",
       "source": "fofa"
     },
     "7040": {
-      "runs": 2,
+      "runs": 3,
       "hits": 0,
-      "missed_streak": 2,
-      "active": true,
+      "missed_streak": 3,
+      "active": false,
       "first_seen": "2027-01-02T12:29:02Z",
       "source": "fofa"
     },
     "8030": {
-      "runs": 2,
+      "runs": 3,
       "hits": 0,
-      "missed_streak": 2,
-      "active": true,
+      "missed_streak": 3,
+      "active": false,
       "first_seen": "2027-01-02T12:29:02Z",
       "source": "fofa"
     },
     "8082": {
-      "runs": 2,
+      "runs": 3,
       "hits": 0,
-      "missed_streak": 2,
-      "active": true,
+      "missed_streak": 3,
+      "active": false,
       "first_seen": "2027-01-02T12:29:02Z",
       "source": "fofa"
     },
     "8084": {
-      "runs": 2,
+      "runs": 3,
       "hits": 0,
-      "missed_streak": 2,
-      "active": true,
+      "missed_streak": 3,
+      "active": false,
       "first_seen": "2027-01-02T12:29:02Z",
       "source": "fofa"
     },
     "8085": {
-      "runs": 2,
+      "runs": 3,
       "hits": 0,
-      "missed_streak": 2,
-      "active": true,
+      "missed_streak": 3,
+      "active": false,
       "first_seen": "2027-01-02T12:29:02Z",
       "source": "fofa"
     },
     "8099": {
-      "runs": 2,
+      "runs": 3,
       "hits": 0,
-      "missed_streak": 2,
-      "active": true,
+      "missed_streak": 3,
+      "active": false,
       "first_seen": "2027-01-02T12:29:02Z",
       "source": "fofa"
     },
     "8480": {
-      "runs": 2,
+      "runs": 3,
       "hits": 0,
-      "missed_streak": 2,
-      "active": true,
+      "missed_streak": 3,
+      "active": false,
       "first_seen": "2027-01-02T12:29:02Z",
       "source": "fofa"
     },
     "8800": {
-      "runs": 2,
+      "runs": 3,
       "hits": 0,
-      "missed_streak": 2,
-      "active": true,
+      "missed_streak": 3,
+      "active": false,
       "first_seen": "2027-01-02T12:29:02Z",
       "source": "fofa"
     },
     "9100": {
-      "runs": 2,
+      "runs": 3,
       "hits": 0,
-      "missed_streak": 2,
-      "active": true,
+      "missed_streak": 3,
+      "active": false,
       "first_seen": "2027-01-02T12:29:02Z",
       "source": "fofa"
     },
     "9898": {
-      "runs": 2,
+      "runs": 3,
       "hits": 0,
-      "missed_streak": 2,
-      "active": true,
+      "missed_streak": 3,
+      "active": false,
       "first_seen": "2027-01-02T12:29:02Z",
       "source": "fofa"
     },
     "9935": {
-      "runs": 2,
+      "runs": 3,
       "hits": 0,
-      "missed_streak": 2,
-      "active": true,
+      "missed_streak": 3,
+      "active": false,
       "first_seen": "2027-01-02T12:29:02Z",
       "source": "fofa"
     },
     "12034": {
-      "runs": 2,
+      "runs": 3,
       "hits": 0,
-      "missed_streak": 2,
-      "active": true,
+      "missed_streak": 3,
+      "active": false,
       "first_seen": "2027-01-02T12:29:02Z",
       "source": "fofa"
     },
     "12351": {
-      "runs": 2,
+      "runs": 3,
       "hits": 0,
-      "missed_streak": 2,
-      "active": true,
+      "missed_streak": 3,
+      "active": false,
       "first_seen": "2027-01-02T12:29:02Z",
       "source": "fofa"
     },
     "12353": {
-      "runs": 2,
+      "runs": 3,
       "hits": 0,
-      "missed_streak": 2,
-      "active": true,
+      "missed_streak": 3,
+      "active": false,
       "first_seen": "2027-01-02T12:29:02Z",
       "source": "fofa"
     },
     "14093": {
-      "runs": 2,
+      "runs": 3,
       "hits": 0,
-      "missed_streak": 2,
-      "active": true,
+      "missed_streak": 3,
+      "active": false,
       "first_seen": "2027-01-02T12:29:02Z",
       "source": "fofa"
     },
     "16372": {
-      "runs": 2,
+      "runs": 3,
       "hits": 0,
-      "missed_streak": 2,
-      "active": true,
+      "missed_streak": 3,
+      "active": false,
       "first_seen": "2027-01-02T12:29:02Z",
       "source": "fofa"
     },
     "18085": {
-      "runs": 2,
+      "runs": 3,
       "hits": 0,
-      "missed_streak": 2,
-      "active": true,
+      "missed_streak": 3,
+      "active": false,
       "first_seen": "2027-01-02T12:29:02Z",
       "source": "fofa"
     },
     "18888": {
-      "runs": 2,
+      "runs": 3,
       "hits": 0,
-      "missed_streak": 2,
-      "active": true,
+      "missed_streak": 3,
+      "active": false,
       "first_seen": "2027-01-02T12:29:02Z",
       "source": "fofa"
     },
     "19433": {
-      "runs": 2,
+      "runs": 3,
       "hits": 0,
-      "missed_streak": 2,
-      "active": true,
+      "missed_streak": 3,
+      "active": false,
       "first_seen": "2027-01-02T12:29:02Z",
       "source": "fofa"
     },
     "20080": {
-      "runs": 2,
+      "runs": 3,
       "hits": 0,
-      "missed_streak": 2,
-      "active": true,
+      "missed_streak": 3,
+      "active": false,
       "first_seen": "2027-01-02T12:29:02Z",
       "source": "fofa"
     },
     "40023": {
-      "runs": 2,
+      "runs": 3,
       "hits": 0,
-      "missed_streak": 2,
-      "active": true,
+      "missed_streak": 3,
+      "active": false,
       "first_seen": "2027-01-02T12:29:02Z",
       "source": "fofa"
     },
     "40123": {
-      "runs": 2,
+      "runs": 3,
       "hits": 0,
-      "missed_streak": 2,
-      "active": true,
+      "missed_streak": 3,
+      "active": false,
       "first_seen": "2027-01-02T12:29:02Z",
       "source": "fofa"
     },
     "44330": {
-      "runs": 2,
+      "runs": 3,
       "hits": 0,
-      "missed_streak": 2,
-      "active": true,
+      "missed_streak": 3,
+      "active": false,
       "first_seen": "2027-01-02T12:29:02Z",
       "source": "fofa"
     },
     "50085": {
-      "runs": 2,
+      "runs": 3,
       "hits": 0,
-      "missed_streak": 2,
-      "active": true,
+      "missed_streak": 3,
+      "active": false,
       "first_seen": "2027-01-02T12:29:02Z",
       "source": "fofa"
     },
     "50123": {
-      "runs": 2,
+      "runs": 3,
       "hits": 0,
-      "missed_streak": 2,
-      "active": true,
+      "missed_streak": 3,
+      "active": false,
       "first_seen": "2027-01-02T12:29:02Z",
       "source": "fofa"
     },
     "60001": {
-      "runs": 2,
+      "runs": 3,
       "hits": 0,
-      "missed_streak": 2,
-      "active": true,
+      "missed_streak": 3,
+      "active": false,
       "first_seen": "2027-01-02T12:29:02Z",
       "source": "fofa"
     },
     "62204": {
-      "runs": 2,
+      "runs": 3,
       "hits": 0,
-      "missed_streak": 2,
-      "active": true,
+      "missed_streak": 3,
+      "active": false,
       "first_seen": "2027-01-02T12:29:02Z",
       "source": "fofa"
     },
     "64230": {
-      "runs": 2,
+      "runs": 3,
       "hits": 0,
-      "missed_streak": 2,
-      "active": true,
+      "missed_streak": 3,
+      "active": false,
       "first_seen": "2027-01-02T12:29:02Z",
       "source": "fofa"
     },
     "64231": {
-      "runs": 2,
+      "runs": 3,
       "hits": 0,
-      "missed_streak": 2,
-      "active": true,
+      "missed_streak": 3,
+      "active": false,
       "first_seen": "2027-01-02T12:29:02Z",
       "source": "fofa"
     },
     "65500": {
-      "runs": 2,
+      "runs": 3,
       "hits": 0,
-      "missed_streak": 2,
-      "active": true,
+      "missed_streak": 3,
+      "active": false,
       "first_seen": "2027-01-02T12:29:02Z",
       "source": "fofa"
     }
   },
-  "revival_cursor": 8
+  "revival_cursor": 11
 }

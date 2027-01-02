@@ -1,6 +1,6 @@
 {
   "_version": 2,
-  "_generated_at": "2027-01-02T13:49:00Z",
+  "_generated_at": "2027-01-02T20:26:10Z",
   "_method": {
     "name": "sample_download",
     "sample_bytes": 1048576,
@@ -8,9 +8,9 @@
     "metric": "bandwidth_mbps"
   },
   "14.221.177.26:4022": {
-    "bandwidth_mbps": 3.9
+    "bandwidth_mbps": 3.8
   },
   "14.145.187.72:4022": {
-    "bandwidth_mbps": 4.2
+    "bandwidth_mbps": 3.7
   }
 }

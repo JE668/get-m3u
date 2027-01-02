@@ -1629,13 +1629,13 @@
     "avg_bandwidth": 2.8
   },
   "14.145.187.72:4022": {
-    "total_tests": 17,
-    "successes": 17,
+    "total_tests": 18,
+    "successes": 18,
     "consecutive_fails": 0,
-    "total_bandwidth": 49.49999999999999,
-    "last_success": "2027-01-02T13:49:00.422715",
-    "score": 71.7,
-    "avg_bandwidth": 2.9
+    "total_bandwidth": 53.199999999999996,
+    "last_success": "2027-01-02T20:26:10.310853",
+    "score": 71.8,
+    "avg_bandwidth": 3.0
   },
   "113.95.132.126:4022": {
     "total_tests": 1,
@@ -1719,13 +1719,13 @@
     "avg_bandwidth": 2.7
   },
   "14.221.177.26:4022": {
-    "total_tests": 14,
-    "successes": 11,
+    "total_tests": 15,
+    "successes": 12,
     "consecutive_fails": 0,
-    "total_bandwidth": 30.5,
-    "last_success": "2027-01-02T13:49:00.422699",
-    "score": 58.8,
-    "avg_bandwidth": 2.8
+    "total_bandwidth": 34.3,
+    "last_success": "2027-01-02T20:26:10.310831",
+    "score": 59.7,
+    "avg_bandwidth": 2.9
   },
   "116.5.238.134:8000": {
     "total_tests": 2,
