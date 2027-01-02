@@ -1,10 +1,16 @@
 {
-  "_version": 1,
-  "_generated_at": "2027-01-02T05:40:48Z",
-  "14.145.187.72:4022": {
-    "bandwidth_mbps": 2.4
+  "_version": 2,
+  "_generated_at": "2027-01-02T11:04:21Z",
+  "_method": {
+    "name": "sample_download",
+    "sample_bytes": 1048576,
+    "timeout_seconds": 10,
+    "metric": "bandwidth_mbps"
   },
   "14.221.177.26:4022": {
-    "bandwidth_mbps": 2.2
+    "bandwidth_mbps": 4.1
+  },
+  "14.145.187.72:4022": {
+    "bandwidth_mbps": 4.0
   }
 }
