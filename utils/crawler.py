@@ -38,14 +38,23 @@ PUBLIC_M3U_SOURCES = [
 # ── 额外可配置的 M3U 源（从环境变量或配置文件读取） ──
 EXTRA_M3U_URLS = []
 
+# 复用 m3u-checker-max 维护的公开源清单（40 个 URL），避免两边源列表各自维护
+CHECKER_SOURCES_URL = (
+    "https://raw.githubusercontent.com/JE668/m3u-checker-max/refs/heads/main/config/sources.txt"
+)
+
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
 }
 
 # ── IP 提取正则 ──
-HTTP_IP_PATTERN = re.compile(
-    r'http://(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})'
-    r'(?::(\d+))?/'
+# 1) http/https URL 中的 IP，端口可省略（默认 80）
+URL_IP_PATTERN = re.compile(
+    r'(?P<scheme>https?)://(?P<ip>(?:\d{1,3}\.){3}\d{1,3})(?::(?P<port>\d{1,5}))?'
+)
+# 2) 任意位置出现的裸 IP:PORT（覆盖 rtsp/rtmp/udp/纯文本列表等）
+BARE_IP_PORT_PATTERN = re.compile(
+    r'(?<![\d.])(?P<ip>(?:\d{1,3}\.){3}\d{1,3}):(?P<port>\d{1,5})(?!\d)'
 )
 
 # ── 缓存文件 ──
@@ -61,6 +70,8 @@ def is_valid_public_ip(ip: str) -> bool:
             not addr.is_private and
             not addr.is_loopback and
             not addr.is_link_local and
+            not addr.is_multicast and
+            not addr.is_unspecified and
             not addr.is_reserved
         )
     except ValueError:
@@ -68,14 +79,54 @@ def is_valid_public_ip(ip: str) -> bool:
 
 
 def extract_ips_from_m3u(content: str) -> List[Tuple[str, str]]:
-    """从 M3U 内容中提取 (ip, port) 对"""
+    """从 M3U/文本内容中提取 (ip, port) 对（去重、过滤内网/组播/非法端口）"""
     results = []
-    for match in HTTP_IP_PATTERN.finditer(content):
-        ip = match.group(1)
-        port = match.group(2) or "80"
-        if is_valid_public_ip(ip):
-            results.append((ip, port))
+    seen = set()
+
+    def _add(ip: str, port: str) -> None:
+        try:
+            port_num = int(port)
+        except (TypeError, ValueError):
+            return
+        if not (1 <= port_num <= 65535) or not is_valid_public_ip(ip):
+            return
+        key = (ip, str(port_num))
+        if key not in seen:
+            seen.add(key)
+            results.append(key)
+
+    for match in URL_IP_PATTERN.finditer(content):
+        default_port = "443" if match.group("scheme") == "https" else "80"
+        _add(match.group("ip"), match.group("port") or default_port)
+    for match in BARE_IP_PORT_PATTERN.finditer(content):
+        _add(match.group("ip"), match.group("port"))
     return results
+
+
+def parse_source_lines(text: str) -> List[str]:
+    """解析 sources.txt：忽略空行与 # 注释，只保留 http(s) URL"""
+    urls = []
+    for line in (text or "").splitlines():
+        line = line.split("#", 1)[0].strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("http://") or line.startswith("https://"):
+            urls.append(line)
+    return urls
+
+
+def load_checker_source_urls(timeout: int = 10) -> List[str]:
+    """拉取 m3u-checker-max 的公开源清单；失败时返回空列表（不影响主流程）"""
+    try:
+        r = requests.get(CHECKER_SOURCES_URL, headers=HEADERS, timeout=timeout)
+        if r.status_code == 200:
+            urls = parse_source_lines(r.text)
+            if urls:
+                live_print(f"  📋 复用 checker 公开源清单: {len(urls)} 个 URL")
+            return urls
+    except requests.RequestException:
+        pass
+    return []
 
 
 def ip_to_segment(ip: str) -> str:
@@ -100,7 +151,7 @@ def fetch_single_m3u(url: str, timeout: int = 15) -> Tuple[str, List[Tuple[str, 
 def fetch_all_m3u_sources(urls: List[str] = None, max_workers: int = 10) -> Dict[str, List[Tuple[str, str]]]:
     """并行抓取所有 M3U 源"""
     if urls is None:
-        urls = PUBLIC_M3U_SOURCES + EXTRA_M3U_URLS
+        urls = list(dict.fromkeys(PUBLIC_M3U_SOURCES + load_checker_source_urls() + EXTRA_M3U_URLS))
     
     results = {}
     with ThreadPoolExecutor(max_workers=max_workers) as executor:
@@ -256,3 +307,24 @@ def crawl_ports() -> List[str]:
             if str(port).isdigit():
                 ports.add(str(port))
     return sorted(ports, key=int)
+
+
+def crawl_ip_ports(use_cache: bool = True) -> List[str]:
+    """返回公开源里提取到的全部 ip:port 候选（供直接做 udpxy 指纹验证）。
+
+    优先复用 crawl_segments 保存的缓存；缓存不存在/过期时重新抓取。
+    """
+    cache = load_segment_cache() if use_cache else {}
+    if not cache:
+        ip_results = fetch_all_m3u_sources()
+        cache = build_segment_index(ip_results)
+        save_segment_cache(cache)
+    seen = set()
+    out = []
+    for ips in cache.values():
+        for ip, port in ips:
+            key = f"{ip}:{port}"
+            if key not in seen:
+                seen.add(key)
+                out.append(key)
+    return sorted(out, key=lambda x: (int(x.rsplit(":", 1)[1]), x))
