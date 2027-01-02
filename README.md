@@ -9,8 +9,7 @@ GitHub Actions（每 3 小时）
   ├─ main.py   源发现：FOFA 情报 + RTP 模板 → C 段扫描 → 离线归属地校验 → 异步 UDPXY 指纹探测
   └─ probe.py  质量探测：变动检测 → 异步带宽测速 → 重组纯净 M3U
         ↓（CI 统一触发）
-  ├─ JE668/m3u-checker-max
-  └─ JE668/iptv-api
+  └─ JE668/m3u-checker-max
 ```
 
 ## 目录结构
@@ -59,7 +58,13 @@ python probe.py            # 质量探测
 源发现与测速完成后，由 `.github/workflows/main.yml` 通过 `gh` CLI **统一触发**下游仓库（避免重复触发）：
 
 - `JE668/m3u-checker-max`（`update.yml`，分支 `main`）
-- `JE668/iptv-api`（`main.yml`，分支 `master`）
+
+> iptv-api 已作为独立项目隔离，本仓库不再触发它。
+
+## 数据契约
+
+- **出站 `output/source-meta.json`（v2）**：`_version` / `_generated_at` / `_method`（采样口径：`sample_bytes=1MB`、`timeout_seconds`、`metric=bandwidth_mbps`）+ 每台服务器的 `bandwidth_mbps`。采样大小已与 m3u-checker-max 的 `DOWNLOAD_TARGET_BYTES` 对齐。
+- **入站反馈**：读取 `JE668/m3u-checker-max` 的 `output/feedback.json`（优先 `gh-pages` 分支，失败回退 `main`）。v2 中 `best_bw` 为真实带宽（Mbps），`dead_ips` 用于把全挂服务器降权。
 
 ## License
 
