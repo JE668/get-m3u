@@ -47,8 +47,8 @@ jobs:
             echo "ℹ️ ip2region 无更新，使用现有版本"
           fi
 
-      - name: 🧪 冒烟测试（导入图守门，防止 ModuleNotFoundError 浪费整套 CI）
-        run: python -m pytest tests/test_smoke.py -q 2>&1 | tail -5
+      - name: 🧪 单元测试（导入图 + 发现/端口/被动源回归守门）
+        run: python -m pytest tests -q 2>&1 | tail -8
 
       - name: 🔍 FOFA Cookie 健康检查
         env:
@@ -60,6 +60,9 @@ jobs:
           FOFA_COOKIE: ${{ secrets.FOFA_COOKIE }}
           FOFA_EMAIL: ${{ secrets.FOFA_EMAIL }}
           FOFA_API_KEY: ${{ secrets.FOFA_API_KEY }}
+          # 可选被动源（未配置则自动跳过；结果缓存 24h 省额度）
+          QUAKE_API_KEY: ${{ secrets.QUAKE_API_KEY }}
+          HUNTER_API_KEY: ${{ secrets.HUNTER_API_KEY }}
           PYTHONUNBUFFERED: 1
         run: stdbuf -oL python main.py 2>&1 | tee /tmp/discovery.log
 

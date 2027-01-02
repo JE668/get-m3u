@@ -1,5 +1,6 @@
 import os, re, time, threading, io, asyncio, concurrent.futures, json
 import atexit
+import base64
 import hashlib
 import ipaddress
 import requests
@@ -9,7 +10,13 @@ import httpx
 import ip2region.util as ip2region_util
 import ip2region.searcher as ip2region_searcher
 from utils import live_print, write_summary, log_section, atomic_write, parse_rtp_entries, build_m3u, build_compat
-from utils.crawler import crawl_segments, crawl_ports, segments_from_ip_list
+from utils.crawler import crawl_segments, crawl_ports, crawl_ip_ports, segments_from_ip_list
+from utils.passive import (
+    fetch_passive_candidates,
+    enrich_internetdb_ports,
+    INTERNETDB_ENABLED,
+    INTERNETDB_MAX_IPS,
+)
 from probe import load_source_scores, update_source_score, filter_by_score
 
 # --- 初始化离线 IP 归属地查询（ip2region xdb，零网络延迟） ---
@@ -41,7 +48,14 @@ atexit.register(_release_ip2region)
 # ===============================
 # 1. 配置区 (目录结构优化版)
 # ===============================
-FOFA_URL = "https://fofa.info/result?qbase64=IlVEUFhZIiAmJiBjb3VudHJ5PSJDTiIgJiYgcmVnaW9uPSJHdWFuZ2Rvbmci&filter_type=last_month"
+# udpxy 状态页特征：页面正文包含 "udpxy"（旧代码写成 "UDPXYY"/"UDPXY"，查不到任何结果）
+FOFA_QUERY = 'body="udpxy" && country="CN" && region="Guangdong"'
+FOFA_URL = ("https://fofa.info/result?qbase64="
+            + base64.b64encode(FOFA_QUERY.encode()).decode()
+            + "&filter_type=last_month")
+FOFA_API_URL = "https://fofa.info/api/v1/search/all"
+FOFA_API_PAGES = int(os.environ.get("FOFA_API_PAGES", "3"))  # 翻页数，受账号额度限制
+FOFA_API_PAGE_SIZE = 100
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
     "Cookie": os.environ.get("FOFA_COOKIE", "")
@@ -80,9 +94,16 @@ FEEDBACK_URL = os.environ.get(
 )
 FEEDBACK_URL_FALLBACK = "https://raw.githubusercontent.com/JE668/m3u-checker-max/main/output/feedback.json"
 
+# 公开源 ip:port 候选：先按广东电信过滤，再做 udpxy /status 指纹验证
+CRAWLER_PROBE_ENABLED = os.environ.get("CRAWLER_PROBE_ENABLED", "1") != "0"
+CRAWLER_PROBE_LIMIT = int(os.environ.get("CRAWLER_PROBE_LIMIT", "300"))
+PASSIVE_PROBE_LIMIT = int(os.environ.get("PASSIVE_PROBE_LIMIT", "300"))
+
 # 连续多少次零扫描后自动休眠端口（默认端口×2，更宽容）
 MISSES_BEFORE_DEACTIVATE = 3
 DEFAULT_PORT_MISSES_EXTRA = 3  # 默认端口额外容忍次数
+# 每轮从历史高产但已休眠的端口中轮换复活几个试扫（0=关闭），避免越扫越只认少数端口
+DORMANT_PORT_REVIVAL_PER_RUN = int(os.environ.get("DORMANT_PORT_REVIVAL_PER_RUN", "3"))
 
 # C段验证缓存（避免每次重新验证所有 segment）
 # 命名注意：这是 geo 归属地验证缓存，与 utils/crawler.py 的 segments_cache.json
@@ -115,6 +136,28 @@ def get_geo_info(ip):
 
 SAMPLE_IPS_PER_SEG = [1, 100, 200]  # 每个C段抽测3个IP
 SAMPLE_GEO_THRESHOLD = 2              # 至少2个IP不合格才跳过（容忍1个误报）
+# 全量枚举后每轮可能新验证数万段：只详细打印前 N 个，其余每 5000 个报一次进度
+VERBOSE_SEGMENT_LOG_LIMIT = int(os.environ.get("VERBOSE_SEGMENT_LOG_LIMIT", "30"))
+
+
+def _filter_gd_candidates(candidates, limit=None):
+    """把 ip:port 候选按「广东+电信」离线归属过滤，并截断到 limit 个。"""
+    if limit is None:
+        limit = CRAWLER_PROBE_LIMIT
+    out = []
+    seen = set()
+    for ip_port in candidates or []:
+        ip_port = str(ip_port).strip()
+        if not ip_port or ":" not in ip_port or ip_port in seen:
+            continue
+        seen.add(ip_port)
+        ip = ip_port.rsplit(":", 1)[0]
+        ok, _ = get_geo_info(ip)
+        if ok:
+            out.append(ip_port)
+            if limit > 0 and len(out) >= limit:
+                break
+    return out
 
 def _load_segment_cache():
     """加载已验证的 C 段缓存"""
@@ -186,21 +229,26 @@ def filter_segments(segments):
         fail_count = sum(1 for _, ok, _ in sample_details if not ok)
         ok_count = len(sample_details) - fail_count
         detail_lines = [f"{ip}: {('✅' if ok else '❌')} {desc}" for ip, ok, desc in sample_details]
+        verbose = idx <= VERBOSE_SEGMENT_LOG_LIMIT
         
         if fail_count >= SAMPLE_GEO_THRESHOLD:
             # 至少2个IP不合格才跳过（容忍1个误报）
-            live_print(f"  [{idx}/{len(to_verify)}] ❌ 跳过: {seg}")
-            for line in detail_lines:
-                live_print(f"      {line}")
+            if verbose:
+                live_print(f"  [{idx}/{len(to_verify)}] ❌ 跳过: {seg}")
+                for line in detail_lines:
+                    live_print(f"      {line}")
             skipped_segments.append(seg)
             segment_cache[seg] = {"valid": False, "reason": "geo_fail", "ts": now_ts}
         else:
             # 至少1个IP合格即通过
             valid_segments.append(seg)
-            live_print(f"  [{idx}/{len(to_verify)}] ✅ 通过: {seg} ({ok_count}/{len(SAMPLE_IPS_PER_SEG)} 合格)")
-            for line in detail_lines:
-                live_print(f"      {line}")
+            if verbose:
+                live_print(f"  [{idx}/{len(to_verify)}] ✅ 通过: {seg} ({ok_count}/{len(SAMPLE_IPS_PER_SEG)} 合格)")
+                for line in detail_lines:
+                    live_print(f"      {line}")
             segment_cache[seg] = {"valid": True, "reason": "geo_pass", "ts": now_ts}
+        if not verbose and idx % 5000 == 0:
+            live_print(f"  ... 归属校验进度 {idx}/{len(to_verify)}（有效累计 {len(valid_segments)}）")
 
     # 保存缓存
     _save_segment_cache(segment_cache)
@@ -220,7 +268,9 @@ def filter_segments(segments):
 # - 配额默认 80 段/轮：283 段约 4 轮（12h）全覆盖；0 = 不限制（退回旧行为）
 
 SCAN_STATE_FILE = "data/segment_scan_state.json"
-SCAN_SEGMENT_QUOTA = int(os.environ.get("SCAN_SEGMENT_QUOTA", "200"))
+SCAN_SEGMENT_QUOTA = int(os.environ.get("SCAN_SEGMENT_QUOTA", "800"))
+# 单轮扫描总任务预算（0=不限）：端口被轮换复活变多时，按预算自动收敛配额，防止超出工作流时限
+SCAN_TASK_BUDGET = int(os.environ.get("SCAN_TASK_BUDGET", "1500000"))
 
 
 def _load_scan_state():
@@ -242,7 +292,23 @@ def _save_scan_state(state):
         live_print(f"⚠️ 扫描状态写入失败: {e}")
 
 
-def select_scan_segments(valid_segs, known_alive_ips=None, dead_ips=None):
+def compute_effective_scan_quota(configured_quota, active_ports, task_budget=None):
+    """按当前 active 端口数估算每段任务量，用总任务预算给扫描配额封顶。
+
+    configured_quota <= 0 表示不限制（返回 0）；预算 <= 0 或端口数为 0 时不收敛。
+    """
+    if configured_quota <= 0:
+        return 0
+    if task_budget is None:
+        task_budget = SCAN_TASK_BUDGET
+    if task_budget <= 0 or active_ports <= 0:
+        return configured_quota
+    per_seg_tasks = 254 * active_ports
+    budget_quota = task_budget // per_seg_tasks
+    return max(1, min(configured_quota, budget_quota))
+
+
+def select_scan_segments(valid_segs, known_alive_ips=None, dead_ips=None, quota=None):
     """从有效段中按轮换策略选出本轮要扫描的段。
 
     - dead_ips（下游 checker 反馈的全挂服务器）所在段排到轮换队列尾部：
@@ -254,12 +320,13 @@ def select_scan_segments(valid_segs, known_alive_ips=None, dead_ips=None):
     for ip_port in (dead_ips or []):
         dead_segs.add(ip_port.split(":")[0].rsplit(".", 1)[0])
 
-    if SCAN_SEGMENT_QUOTA <= 0 or len(valid_segs) <= SCAN_SEGMENT_QUOTA:
+    quota = SCAN_SEGMENT_QUOTA if quota is None else quota
+    if quota <= 0 or len(valid_segs) <= quota:
         if dead_segs:
             selected = [s for s in valid_segs if s not in dead_segs] + \
                        [s for s in valid_segs if s in dead_segs]
             return selected, f"全量模式: {len(valid_segs)} 段 ({len(dead_segs)} 个全挂段已排尾部)"
-        return list(valid_segs), f"全量模式: {len(valid_segs)} 段 (配额={SCAN_SEGMENT_QUOTA or '∞'})"
+        return list(valid_segs), f"全量模式: {len(valid_segs)} 段 (配额={quota or '∞'})"
 
     state = _load_scan_state()
     now_ts = time.time()
@@ -280,7 +347,7 @@ def select_scan_segments(valid_segs, known_alive_ips=None, dead_ips=None):
                              state.get(s, {}).get("last_scanned", 0.0),
                              -state.get(s, {}).get("hits", 0)))
 
-    quota_left = max(0, SCAN_SEGMENT_QUOTA - len(hot_segs))
+    quota_left = max(0, quota - len(hot_segs))
     selected = sorted(hot_segs) + rest[:quota_left]
 
     live_print(f"🎯 扫描配额: {len(selected)}/{len(valid_segs)} 段 "
@@ -370,30 +437,76 @@ def _sync_discovery_to_stats(discovery_ports, stats, meta_from_ips):
     return stats
 
 
+def _select_dormant_ports_to_revive(discovery_ports, stats, limit=None):
+    """从历史高产但已休眠的端口中，按游标轮换挑出本轮试扫的端口。
+
+    - 只复活 hits > 0 的休眠端口（从未命中的端口没有试扫价值）
+    - 按历史命中数降序排名，游标在排名上循环推进，保证不会永远只试前几个
+    - 复活后 missed_streak 归零，重新进入正常的「连续零命中才休眠」周期
+    """
+    if limit is None:
+        limit = DORMANT_PORT_REVIVAL_PER_RUN
+    if limit <= 0:
+        return []
+    ports = stats.setdefault("ports", {})
+    ranked = []
+    for p in discovery_ports:
+        p_str = str(p)
+        entry = ports.get(p_str)
+        if not entry:
+            continue
+        hits = entry.get("hits", 0)
+        if hits <= 0:
+            continue
+        runs = entry.get("runs", 0)
+        hit_rate = (hits / runs) if runs > 0 else 0.0
+        ranked.append((p_str, hits, hit_rate))
+    if not ranked:
+        return []
+    ranked.sort(key=lambda x: (-x[1], -x[2], x[0]))
+    n = len(ranked)
+    cursor = int(stats.get("revival_cursor", 0)) % n
+    selected = []
+    last_idx = None
+    for step in range(n):
+        idx = (cursor + step) % n
+        p_str = ranked[idx][0]
+        if not ports[p_str].get("active", True):
+            selected.append(p_str)
+            if len(selected) >= limit:
+                last_idx = idx
+                break
+    if not selected:
+        return []
+    if last_idx is not None:
+        stats["revival_cursor"] = (last_idx + 1) % n
+    else:
+        stats["revival_cursor"] = cursor
+    for p_str in selected:
+        entry = ports[p_str]
+        entry["active"] = True
+        entry["missed_streak"] = 0
+        entry["revived_runs"] = entry.get("revived_runs", 0) + 1
+        live_print(f"  ♻️ 休眠端口 :{p_str} 轮换复活试扫 (历史命中 {entry.get('hits', 0)} 次)")
+    return selected
+
+
 def _filter_ports_by_stats(discovery_ports, stats):
-    """根据统计过滤端口：只返回 active 端口，按命中率排序（高→低）"""
+    """根据统计过滤端口：返回 active 端口 + 本轮轮换复活的休眠端口，按得分降序"""
     default_set = set(str(x) for x in DEFAULT_PORTS)
+
+    revived = _select_dormant_ports_to_revive(discovery_ports, stats)
+    if revived:
+        _save_port_stats(stats)
 
     scored = []
     for p in discovery_ports:
         p_str = str(p)
         entry = stats["ports"].get(p_str, {})
 
-        # 判定是否 active
-        if entry.get("active", True):
-            # active 端口：通过
-            pass
-        elif p_str in default_set:
-            # 默认端口即使休眠也强制激活
-            if not entry.get("active", True):
-                entry["active"] = True
-                entry["missed_streak"] = 0
-                live_print(f"  ♻️ 默认端口 :{p_str} 强制复活")
-        else:
-            # 非默认休眠端口 → 跳过
-            total_misses = entry.get("missed_streak", entry.get("runs", 0))
-            if total_misses >= MISSES_BEFORE_DEACTIVATE:
-                continue
+        # 休眠端口一律跳过（默认端口也不例外：低产默认口不再强制复活，避免浪费预算）
+        if not entry.get("active", True):
+            continue
 
         # 计算优先级分（越高越先扫）
         runs = entry.get("runs", 0)
@@ -569,6 +682,8 @@ EXTRA_PROBE_PORTS = [
     '8000', '8001', '8080', '8081', '8118', '8443', '8686', '888', '8888', '8889',
     '9000', '9001', '9901', '9981', '9982', '10000', '10001', '55555', '54321',
     '1935', '7080', '8090', '6203', '17934',
+    # 历史高产但已休眠的端口（port-stats.json 中命中数百次），纳入存活主机扫掠
+    '2901', '4200', '7788', '8188', '8866', '10002', '16883', '19888', '40000',
 ]
 SWEEP_PORTS_ENV = os.environ.get("PORT_SWEEP", "1")  # 0=关闭存活机多端口扫掠
 
@@ -613,7 +728,28 @@ async def check_udpxy(ip_port, found_set=None, timeout=None, client=None):
             await client.aclose()
     return False, None
 
-async def run_native_scan(segments, ports, found_set=None):
+async def verify_candidates(candidates, workers=100, timeout=(2.0, 3.0), label="候选"):
+    """并发对 ip:port 候选做 udpxy /status 指纹验证，返回存活列表。"""
+    candidates = list(dict.fromkeys(candidates or []))
+    if not candidates:
+        return []
+    sem = asyncio.Semaphore(max(1, workers))
+    found = set()
+    async with httpx.AsyncClient(
+        limits=httpx.Limits(max_keepalive_connections=min(workers, 100), max_connections=workers),
+        timeout=httpx.Timeout(connect=timeout[0], read=timeout[1], write=1.5, pool=0.5),
+    ) as client:
+        async def _one(ip_port):
+            async with sem:
+                ok, matched = await check_udpxy(ip_port, found, timeout, client)
+                return matched if ok else None
+        results = await asyncio.gather(*[_one(c) for c in candidates], return_exceptions=True)
+    alive = [r for r in results if isinstance(r, str)]
+    live_print(f"🎯 {label}指纹验证: {len(candidates)} 个候选 → {len(alive)} 个 udpxy 存活")
+    return alive
+
+
+async def run_native_scan(segments, ports, found_set=None, sweep_targets_extra=None):
     """统一扫描：持续任务流，结果随到随处理，不等慢任务 (async + httpx)"""
     log_section("🚀 启动扫描 (async + 持续任务流)", "🔹")
     if not segments:
@@ -660,15 +796,23 @@ async def run_native_scan(segments, ports, found_set=None):
         # 存活主机多端口扫掠：同机扩口，命中端口将回写发现库（出参）
         sweep_tasks = []
         sweep_new_ports = []  # out: 本轮回扫发现的新端口
+        sweep_targets = []
         if SWEEP_PORTS_ENV != "0" and known_alive:
             alive_ips_only = {ip.split(":")[0] for ip in known_alive}
             candidates = [p for p in EXTRA_PROBE_PORTS if p not in {str(x) for x in port_list}]
             if candidates:
                 sweep_targets = [f"{ip}:{p}" for ip in alive_ips_only for p in candidates]
                 live_print(f"🔎 存活主机端口扫掠: {len(alive_ips_only)} 台 × {len(candidates)} 候选口 = {len(sweep_targets)} 任务")
-                sweep_tasks = [asyncio.create_task(
-                    check_one(t, (INCR_CONNECT_TIMEOUT, INCR_READ_TIMEOUT), client)
-                ) for t in sweep_targets]
+        # 外部端口候选（InternetDB 开放端口 / 下游反馈存活服务器），去重后并入扫掠任务
+        known_set = set(known_alive)
+        extra_targets = [t for t in dict.fromkeys(sweep_targets_extra or []) if t not in known_set]
+        if extra_targets:
+            sweep_targets = list(dict.fromkeys(sweep_targets + extra_targets))
+            live_print(f"🛰️ 外部端口候选: {len(extra_targets)} 个任务 (InternetDB/反馈存活服务器)")
+        if sweep_targets:
+            sweep_tasks = [asyncio.create_task(
+                check_one(t, (INCR_CONNECT_TIMEOUT, INCR_READ_TIMEOUT), client)
+            ) for t in sweep_targets]
 
         # 全量扫描：持续任务流，滚动窗口
         def _task_generator():
@@ -801,45 +945,64 @@ def scrape_fofa_api():
 
     使用 FOFA_EMAIL + FOFA_API_KEY（个人中心 → API）。官方接口返回稳定 JSON，
     不受前端 SPA 改版影响；账号无 API 权限时返回 error 并回退。
+    查询词使用 udpxy 正文特征，按页翻取（FOFA_API_PAGES）并去重。
     """
-    import base64
     email = os.environ.get("FOFA_EMAIL", "")
     api_key = os.environ.get("FOFA_API_KEY", "")
     if not email or not api_key:
         return None  # 未配置 → 让调用方走 cookie 路径
 
-    query = '"UDPXYY" && country="CN" && region="Guangdong"'
-    qbase64 = base64.b64encode(query.encode()).decode()
-    try:
-        r = httpx.get(
-            "https://fofa.info/api/v1/search/all",
-            params={"email": email, "key": api_key, "qbase64": qbase64,
-                    "size": "100", "fields": "host,ip,port,lastupdatetime"},
-            timeout=20,
-        )
-        data = r.json()
+    qbase64 = base64.b64encode(FOFA_QUERY.encode()).decode()
+    ips = []
+    seen = set()
+    total_size = None
+    for page in range(1, max(1, FOFA_API_PAGES) + 1):
+        try:
+            r = httpx.get(
+                FOFA_API_URL,
+                params={"email": email, "key": api_key, "qbase64": qbase64,
+                        "page": str(page), "size": str(FOFA_API_PAGE_SIZE),
+                        "fields": "host,ip,port,lastupdatetime"},
+                timeout=20,
+            )
+            data = r.json()
+        except Exception as e:
+            # API 是探测通道，任何异常都应安全降级
+            if page == 1:
+                live_print(f"⚠️ FOFA API 异常: {e}（回退 cookie 抓取）")
+                return None
+            live_print(f"⚠️ FOFA API 第 {page} 页异常: {e}（使用已获取的 {len(ips)} 条）")
+            break
         if data.get("error"):
-            live_print(f"⚠️ FOFA API 错误: {data.get('errmsg')}（回退 cookie 抓取）")
-            return None
-        results = data.get("results", [])
-        ips = []
+            if page == 1:
+                live_print(f"⚠️ FOFA API 错误: {data.get('errmsg')}（回退 cookie 抓取）")
+                return None
+            live_print(f"⚠️ FOFA API 第 {page} 页错误: {data.get('errmsg')}（使用已获取的 {len(ips)} 条）")
+            break
+        if total_size is None:
+            total_size = data.get("size", "?")
+        results = data.get("results", []) or []
+        added = 0
         for row in results:
             # fields=host,ip,port,... → row[1]=ip, row[2]=port
             try:
                 ip, port = str(row[1]), str(row[2])
                 if ip and port.isdigit() and not _is_invalid_ip(ip):
-                    ips.append(f"{ip}:{port}")
+                    key = f"{ip}:{port}"
+                    if key not in seen:
+                        seen.add(key)
+                        ips.append(key)
+                        added += 1
             except (IndexError, TypeError):
                 continue
-        if ips:
-            live_print(f"✅ FOFA API 获取 {len(ips)} 条记录 (size={data.get('size', '?')})")
-            return list(dict.fromkeys(ips))
-        live_print("⚠️ FOFA API 返回 0 条记录")
-        return []
-    except Exception as e:
-        # 广阔兜底：API 是探测通道，任何异常都应安全降级
-        live_print(f"⚠️ FOFA API 异常: {e}（回退 cookie 抓取）")
-        return None
+        live_print(f"📄 FOFA API 第 {page} 页: {len(results)} 条（新增 {added}，累计 {len(ips)}）")
+        if len(results) < FOFA_API_PAGE_SIZE:
+            break
+    if ips:
+        live_print(f"✅ FOFA API 获取 {len(ips)} 条去重记录 (size={total_size})")
+        return ips
+    live_print("⚠️ FOFA API 返回 0 条记录")
+    return []
 
 
 def scrape_fofa():
@@ -1009,6 +1172,7 @@ async def main():
         live_print(f"⚠️ APNIC 枚举失败（不影响主流程）: {e}")
 
     # FOFA 结果为空时，尝试爬虫补充
+    crawler_verified = []
     if not fips:
         live_print("⚠️ FOFA 返回 0 条结果（cookie 可能已过期），尝试爬虫补充")
         crawler_segments = await asyncio.to_thread(crawl_segments)
@@ -1032,6 +1196,27 @@ async def main():
                         f.write(f"PORT|{p}\n")
         else:
             live_print("⚠️ 爬虫也失败，将使用历史发现库继续扫描")
+
+        # 直接验证公开源里抓到的 ip:port（不再只拿它扩 /24 段）
+        if CRAWLER_PROBE_ENABLED:
+            try:
+                raw_candidates = await asyncio.to_thread(crawl_ip_ports)
+                gd_candidates = await asyncio.to_thread(_filter_gd_candidates, raw_candidates, CRAWLER_PROBE_LIMIT)
+                live_print(f"🕷️ 公开源 ip:port 候选: {len(raw_candidates)} 个 → 广东电信 {len(gd_candidates)} 个 → 进行 udpxy 指纹验证")
+                crawler_verified = await verify_candidates(gd_candidates, label="公开源候选")
+            except Exception as e:
+                live_print(f"⚠️ 公开源候选探测失败（不影响主流程）: {e}")
+
+    # 被动源（Quake/Hunter，可选，带 24h 缓存）→ 广东电信过滤 → udpxy 指纹验证
+    passive_verified = []
+    try:
+        passive_raw = await asyncio.to_thread(fetch_passive_candidates)
+        if passive_raw:
+            passive_gd = await asyncio.to_thread(_filter_gd_candidates, passive_raw, PASSIVE_PROBE_LIMIT)
+            live_print(f"🛰️ 被动源 ip:port 候选: {len(passive_raw)} 个 → 广东电信 {len(passive_gd)} 个 → 进行 udpxy 指纹验证")
+            passive_verified = await verify_candidates(passive_gd, label="被动源候选")
+    except Exception as e:
+        live_print(f"⚠️ 被动源候选获取失败（不影响主流程）: {e}")
 
     # 检查是否有任何 segment 可扫描
     if not all_segs:
@@ -1074,7 +1259,35 @@ async def main():
     if os.path.exists(SOURCE_IP_FILE):
         with open(SOURCE_IP_FILE, "r", encoding="utf-8") as f:
             known_alive = [line.strip() for line in f if line.strip()]
-    scan_segs, quota_msg = select_scan_segments(valid_segs, known_alive, dead_ips=dead_ips)
+
+    # InternetDB（免费、无需 Key）端口富化：对已知存活 IP + 下游反馈存活服务器查开放端口
+    internetdb_targets = []
+    if INTERNETDB_ENABLED:
+        try:
+            fb_alive_ips = []
+            for host_port, score in (feedback.get("server_scores") or {}).items():
+                if isinstance(score, dict) and score.get("alive", 0) > 0 and ":" in host_port:
+                    ip = host_port.rsplit(":", 1)[0]
+                    if not _is_invalid_ip(ip):
+                        fb_alive_ips.append(ip)
+            known_ips = [x.rsplit(":", 1)[0] for x in known_alive if ":" in x]
+            probe_ips = sorted(set(known_ips + fb_alive_ips))
+            open_ports = await asyncio.to_thread(enrich_internetdb_ports, probe_ips, INTERNETDB_MAX_IPS)
+            known_set = set(known_alive)
+            for ip, ports in open_ports.items():
+                for p in ports:
+                    ip_port = f"{ip}:{p}"
+                    if ip_port not in known_set:
+                        internetdb_targets.append(ip_port)
+            if internetdb_targets:
+                live_print(f"🛰️ InternetDB 端口富化: {len(open_ports)} 个 IP 有开放端口 → 新增 {len(internetdb_targets)} 个待验证 ip:port")
+        except Exception as e:
+            live_print(f"⚠️ InternetDB 端口富化失败（不影响主流程）: {e}")
+
+    effective_quota = compute_effective_scan_quota(SCAN_SEGMENT_QUOTA, len(sorted_ports))
+    if effective_quota != SCAN_SEGMENT_QUOTA:
+        live_print(f"🎯 扫描配额按任务预算 {SCAN_TASK_BUDGET:,} 收敛: {SCAN_SEGMENT_QUOTA} → {effective_quota} 段 ({len(sorted_ports)} 端口)")
+    scan_segs, quota_msg = select_scan_segments(valid_segs, known_alive, dead_ips=dead_ips, quota=effective_quota)
     if quota_msg:
         live_print(f"🎯 {quota_msg}")
     stats["segments_scanned"] = len(scan_segs)
@@ -1084,7 +1297,8 @@ async def main():
     live_print(f"🚀 准备扫描: {len(scan_segs)} 段 × 254 IP × {len(sorted_ports)} 端口 = {len(scan_segs)*254*len(sorted_ports):,} 任务")
     if sorted_ports and scan_segs:
         live_print(f"🔍 开始扫描...")
-        sips, scan_seconds = await run_native_scan(scan_segs, sorted_ports, shared_found)
+        sips, scan_seconds = await run_native_scan(scan_segs, sorted_ports, shared_found,
+                                                   sweep_targets_extra=internetdb_targets)
         stats["scan_seconds"] = scan_seconds
         update_scan_state(scan_segs, sips)
     else:
@@ -1096,9 +1310,11 @@ async def main():
     # ---- 扫描后更新端口统计（在 source-ip 写入前记录 scanned_ports） ----
     scanned_ports = [str(p) for p in sorted_ports]
 
-    # 合并 FOFA 结果和扫描结果
-    unique_all = sorted(list(set(fips + sips)))
-    live_print(f"📋 合并结果: FOFA={len(fips)} + 扫描={len(sips)} = 总计 {len(unique_all)} 个唯一 IP")
+    # 合并 FOFA / 扫描 / 公开源直接验证 / 被动源验证 结果
+    unique_all = sorted(list(set(fips + sips + crawler_verified + passive_verified)))
+    stats["crawler_verified"] = len(crawler_verified)
+    stats["passive_verified"] = len(passive_verified)
+    live_print(f"📋 合并结果: FOFA={len(fips)} + 扫描={len(sips)} + 公开源验证={len(crawler_verified)} + 被动源验证={len(passive_verified)} = 总计 {len(unique_all)} 个唯一 IP")
 
     # 下游反馈排序：server_scores 按 host:port 聚合存活率/带宽（上方已加载）
     server_scores = feedback.get("server_scores", {})

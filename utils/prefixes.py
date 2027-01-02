@@ -8,6 +8,10 @@ FOFA 免费额度枯竭后的另一条发现通道：
 优点：免费、无额度、覆盖全量注册分配空间（理论上 FOFA 能查到的 udpxy
 主机必然落在这些段内）。缺点：段里不保证有 udpxy 服务，依赖扫描验证。
 
+注意：早期版本每个分配块最多只展开 64 个 /24，导致大块（如 /10）里
+90% 以上的广东电信段被静默丢弃；现在默认全量展开（可用
+APNIC_MAX_24_PER_BLOCK 显式设上限，仅用于调试/测试）。
+
 产出缓存到 data/apnic_segments.json（24h TTL）。
 """
 import ipaddress
@@ -24,8 +28,11 @@ APNIC_URL = os.environ.get(
 CACHE_FILE = "data/apnic_segments.json"
 CACHE_TTL = 24 * 3600  # 分配表每天一版，24h 缓存足够
 
-# 每个分配块最多展开的 /24 数（防个别大块拖慢扫描队列）
-MAX_24_PER_BLOCK = 64
+# 每个分配块最多展开的 /24 数；0 = 不限制（全量枚举，本机遍历约 6 秒）
+MAX_24_PER_BLOCK = int(os.environ.get("APNIC_MAX_24_PER_BLOCK", "0"))
+
+# 缓存结构版本：枚举口径变化时递增，旧缓存自动失效
+CACHE_VERSION = 2
 
 
 def _load_cache() -> Optional[List[str]]:
@@ -33,6 +40,8 @@ def _load_cache() -> Optional[List[str]]:
         if os.path.exists(CACHE_FILE):
             with open(CACHE_FILE, 'r', encoding='utf-8') as f:
                 data = json.load(f)
+            if data.get("version") != CACHE_VERSION:
+                return None
             import time
             if time.time() - data.get("ts", 0) < CACHE_TTL:
                 return data.get("segments", [])
@@ -46,7 +55,7 @@ def _save_cache(segments: List[str]) -> None:
         os.makedirs(os.path.dirname(CACHE_FILE), exist_ok=True)
         with open(CACHE_FILE, 'w', encoding='utf-8') as f:
             import time
-            json.dump({"ts": time.time(), "segments": segments}, f)
+            json.dump({"version": CACHE_VERSION, "ts": time.time(), "segments": segments}, f)
     except OSError:
         pass
 
@@ -97,8 +106,12 @@ def enumerate_gd_chinanet_segments(geo_searcher=None) -> List[str]:
                 continue
 
     gd_segs: Set[str] = set()
+    truncated_blocks = 0
     for start, count in blocks:
-        n24 = min(count // 256, MAX_24_PER_BLOCK)
+        n24_total = count // 256
+        n24 = n24_total if MAX_24_PER_BLOCK <= 0 else min(n24_total, MAX_24_PER_BLOCK)
+        if n24 < n24_total:
+            truncated_blocks += 1
         for i in range(n24):
             seg_ip = start + i * 256 + 1
             seg = '.'.join(str(seg_ip).split('.')[:3])
@@ -111,6 +124,8 @@ def enumerate_gd_chinanet_segments(geo_searcher=None) -> List[str]:
 
     result = sorted(gd_segs)
     live_print(f"🗺️ APNIC 枚举: {len(blocks)} 个 CN 块 → 广东电信段 {len(result)} 个")
+    if truncated_blocks:
+        live_print(f"⚠️ APNIC 枚举被 APNIC_MAX_24_PER_BLOCK={MAX_24_PER_BLOCK} 截断: {truncated_blocks} 个大块未完整展开")
     _save_cache(result)
     return result
 
