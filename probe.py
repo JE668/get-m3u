@@ -16,7 +16,7 @@ SOURCE_SCORE_FILE = "data/source_scores.json"
 
 # 下游仓库联动触发已统一移至 .github/workflows/main.yml（通过 gh CLI 触发），
 # 避免与 Python 内触发重复，并集中错误处理与 Job Summary 汇报。
-# 下游仓库：JE668/m3u-checker-max (update.yml) / JE668/iptv-api (main.yml)
+# 下游仓库：JE668/m3u-checker-max (update.yml)（iptv-api 已隔离，不再触发）
 
 def load_source_scores() -> dict:
     """加载源质量评分数据"""
@@ -119,8 +119,9 @@ def has_data_changed(filename):
 # ===============================
 # 4. 抽样测速逻辑（量化版：512KB + 带宽计算）
 # ===============================
-PROBE_DOWNLOAD_TARGET = 512 * 1024  # 512KB，比原128KB多4倍数据量，支持带宽计算
-PROBE_TIMEOUT_PER_URL = 6           # 单URL最多6秒（原5秒）
+# 采样口径与 m3u-checker-max 的 DOWNLOAD_TARGET_BYTES（1MB）对齐，避免同一台服务器两边带宽口径不一致
+PROBE_DOWNLOAD_TARGET = 1024 * 1024
+PROBE_TIMEOUT_PER_URL = 10          # 单URL最多10秒（采样目标1MB，2Mbps 流约需4s，留足余量）
 SOURCE_META_FILE = "output/source-meta.json"
 
 async def async_fast_ip_probe(client, host_port, url_list):
@@ -287,8 +288,14 @@ async def main():
             # 写入元数据供下游 m3u-checker-max 使用（_version 字段用于跨项目接口版本控制）
             if meta_data:
                 meta_json = {
-                    "_version": 1,
+                    "_version": 2,
                     "_generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                    "_method": {
+                        "name": "sample_download",
+                        "sample_bytes": PROBE_DOWNLOAD_TARGET,
+                        "timeout_seconds": PROBE_TIMEOUT_PER_URL,
+                        "metric": "bandwidth_mbps",
+                    },
                     **meta_data,
                 }
                 await asyncio.to_thread(atomic_write, SOURCE_META_FILE, json.dumps(meta_json, ensure_ascii=False, indent=2))
@@ -329,7 +336,7 @@ async def main():
     # ==========================================
     live_print("\n⚖️ ========== 数据变动 ==========")
     live_print(f"📌 source-ip.txt 相对上次提交: {'🆕 有变动' if changed else 'ℹ️ 无变动'}")
-    live_print("🔗 下游触发(m3u-checker-max / iptv-api)由 CI 统一处理")
+    live_print("🔗 下游触发(m3u-checker-max)由 CI 统一处理")
 
     elapsed = round(time.time() - start_time, 2)
     # 无流/失败 IP 数：按 IP 维度统计（避免 IP 与 hostport 维度混用导致负值）
@@ -359,7 +366,7 @@ async def main():
     write_summary(f"| ② 数据变动 | source-ip | {'🆕 有变动' if changed else 'ℹ️ 无变动'} |")
 
     write_summary(f"\n> ⏱️ 总耗时: {elapsed}s")
-    write_summary(f"\n> 🔗 下游触发(m3u-checker-max / iptv-api)由 CI 统一处理")
+    write_summary(f"\n> 🔗 下游触发(m3u-checker-max)由 CI 统一处理")
 
     live_print("\n✅ 测速完成，下游联动由 GitHub Actions 统一触发。")
 

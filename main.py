@@ -73,11 +73,12 @@ DEFAULT_PORTS = [4022, 8000, 8686, 55555, 54321, 1024, 10001, 8443, 8888]
 # --- 端口动态管理 ---
 PORT_STATS_FILE = "data/port-stats.json"
 
-# m3u-checker-max 反馈数据 URL（通过 GitHub Raw 访问）
+# m3u-checker-max 反馈数据 URL：交付物已迁到 gh-pages 分支，旧 main 地址作为回退
 FEEDBACK_URL = os.environ.get(
     "FEEDBACK_URL",
-    "https://raw.githubusercontent.com/JE668/m3u-checker-max/main/output/feedback.json"
+    "https://raw.githubusercontent.com/JE668/m3u-checker-max/gh-pages/output/feedback.json"
 )
+FEEDBACK_URL_FALLBACK = "https://raw.githubusercontent.com/JE668/m3u-checker-max/main/output/feedback.json"
 
 # 连续多少次零扫描后自动休眠端口（默认端口×2，更宽容）
 MISSES_BEFORE_DEACTIVATE = 3
@@ -498,16 +499,22 @@ def save_ip_signature(sig: str):
         pass
 
 def load_external_feedback() -> dict:
-    """加载 m3u-checker-max 的反馈数据，用于优化源优先级"""
-    try:
-        r = requests.get(FEEDBACK_URL, timeout=10)
-        if r.status_code == 200:
-            feedback = json.loads(r.text)
-            version = feedback.pop("_version", 1)
-            live_print(f"📥 已加载下游反馈数据: {feedback.get('total_channels', 0)} 个有效频道 (v{version})")
-            return feedback
-    except (requests.RequestException, json.JSONDecodeError, ValueError) as e:
-        live_print(f"⚠️ 下游反馈不可用: {e}")
+    """加载 m3u-checker-max 的反馈数据（v2），用于优化源优先级。
+
+    兼容 v1/v2：两者都提供 dead_ips 与 server_scores(best_bw/alive)；
+    v2 起 best_bw 为真实带宽 Mbps（v1 误写为耗时秒数）。
+    优先 gh-pages（新交付位置），失败时回退旧 main 地址。
+    """
+    for url in (FEEDBACK_URL, FEEDBACK_URL_FALLBACK):
+        try:
+            r = requests.get(url, timeout=10)
+            if r.status_code == 200:
+                feedback = json.loads(r.text)
+                version = feedback.pop("_version", 1)
+                live_print(f"📥 已加载下游反馈数据: {feedback.get('total_channels', 0)} 个有效频道 (v{version}, {url.split('/')[-3]}/{url.split('/')[-1]})")
+                return feedback
+        except (requests.RequestException, json.JSONDecodeError, ValueError) as e:
+            live_print(f"⚠️ 下游反馈不可用 ({url}): {e}")
     return {}
 
 
