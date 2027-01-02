@@ -1,7 +1,10 @@
 {
   "_version": 1,
-  "_generated_at": "2027-01-01T23:35:16Z",
+  "_generated_at": "2027-01-02T05:40:48Z",
   "14.145.187.72:4022": {
-    "bandwidth_mbps": 2.8
+    "bandwidth_mbps": 2.4
+  },
+  "14.221.177.26:4022": {
+    "bandwidth_mbps": 2.2
   }
 }
