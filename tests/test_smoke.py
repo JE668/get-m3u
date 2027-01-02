@@ -5,7 +5,9 @@ get-m3u 此前没有任何测试，本文件提供最小回归网。
 """
 import os
 import sys
+import tempfile
 import unittest
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
@@ -36,18 +38,23 @@ class TestModuleImports(unittest.TestCase):
             self.assertTrue(hasattr(probe, attr), f"probe 缺少: {attr}")
 
     def test_scan_quota_rotation(self):
-        """配额轮换：生产中段必扫，dead_ips 段降权"""
+        """配额轮换：生产中段必扫，dead_ips 段降权；不得读写/删除真实状态文件"""
         os.environ["SCAN_SEGMENT_QUOTA"] = "5"
         import main as M
+        old_quota = M.SCAN_SEGMENT_QUOTA
+        self.addCleanup(setattr, M, "SCAN_SEGMENT_QUOTA", old_quota)
         M.SCAN_SEGMENT_QUOTA = 5
-        valid = [f"10.0.{i}" for i in range(10)]
-        sel, _ = M.select_scan_segments(valid, ["10.0.1.5:4000"],
-                                        dead_ips=["10.0.5.9:4000"])
-        self.assertEqual(len(sel), 5)
-        self.assertIn("10.0.1", sel)
-        self.assertNotIn("10.0.5", sel)
-        if os.path.exists(M.SCAN_STATE_FILE):
-            os.remove(M.SCAN_STATE_FILE)
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        state_file = os.path.join(tmp.name, "state.json")
+        with mock.patch.object(M, "SCAN_STATE_FILE", state_file):
+            valid = [f"10.0.{i}" for i in range(10)]
+            sel, _ = M.select_scan_segments(valid, ["10.0.1.5:4000"],
+                                            dead_ips=["10.0.5.9:4000"])
+            self.assertEqual(len(sel), 5)
+            self.assertIn("10.0.1", sel)
+            self.assertNotIn("10.0.5", sel)
+            self.assertTrue(os.path.exists(state_file))
 
 
 if __name__ == "__main__":
